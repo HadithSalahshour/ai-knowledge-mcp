@@ -29,6 +29,19 @@ server.tool(
     const url = `https://export.arxiv.org/api/query?search_query=all:${query}&start=0&max_results=${max_results}&sortBy=submittedDate&sortOrder=descending`;
 
     const response = await fetch(url);
+
+    if (!response.ok) {
+      return {
+        isError: true,
+        content: [
+          {
+            type: "text",
+            text: `arXiv search failed (HTTP ${response.status}).`
+          }
+        ]
+      };
+    }
+
     const xml = await response.text();
     const entries =
       xml.match(/<entry>([\s\S]*?)<\/entry>/g) || [];
@@ -208,9 +221,7 @@ server.tool("daily_ai_digest", {}, async () => {
         )
     )
     .slice(0, 5)
-    .map(
-      (story) => `- ${story.title} (${story.score} pts)`
-    )
+    .map((story) => `- ${story.title} (${story.score} pts)`)
     .join("\n");
 
   return {
